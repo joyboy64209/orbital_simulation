@@ -1,0 +1,304 @@
+<Window x:Class="OrbitalCollapse.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:OrbitalCollapse.App.Controls"
+        Title="Gravitational Collapse — Projectile Orbit Explorer"
+        Width="1520" Height="970" MinWidth="1240" MinHeight="820"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgBrush}"
+        Foreground="{StaticResource TextBrush}"
+        FontFamily="Segoe UI"
+        TextOptions.TextFormattingMode="Display"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        PreviewKeyDown="OnWindowKeyDown">
+
+    <Grid Margin="18,16,18,12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Grid Grid.Row="0" Margin="2,0,2,14">
+            <StackPanel>
+                <TextBlock Text="GRAVITATIONAL COLLAPSE" FontSize="21" FontWeight="SemiBold"
+                           Foreground="{StaticResource TextBrush}" />
+                <TextBlock Text="Projectile orbit explorer — exact Keplerian ellipse vs. the local projectile parabola"
+                           Style="{StaticResource Caption}" Margin="0,3,0,0" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <Border Background="#1B1608" BorderBrush="#5C4A12" BorderThickness="1"
+                        CornerRadius="20" Padding="12,5" Margin="0,0,8,0">
+                    <TextBlock Text="IDEALIZED THOUGHT EXPERIMENT" FontSize="9.5" FontWeight="SemiBold"
+                               Foreground="{StaticResource WarnBrush}" />
+                </Border>
+                <Border Background="#0E2531" BorderBrush="#1E4E63" BorderThickness="1"
+                        CornerRadius="20" Padding="12,5">
+                    <TextBlock Text="NEWTONIAN · POINT MASS" FontSize="9.5" FontWeight="SemiBold"
+                               Foreground="{StaticResource AccentBrush}" />
+                </Border>
+            </StackPanel>
+        </Grid>
+
+        <!-- Main content -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="330" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="374" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Left: launch conditions -->
+            <Border Grid.Column="0" Style="{StaticResource Card}" Margin="0,0,14,0">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="16,14,16,16">
+                        <TextBlock Text="LAUNCH CONDITIONS" Style="{StaticResource SectionHeading}" />
+                        <TextBlock Style="{StaticResource Caption}" Margin="0,4,0,12"
+                                   Text="SI units. R is measured from the centre, not from the surface." />
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="148" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Launch radius R (m)"
+                                       Style="{StaticResource FieldLabel}" Margin="0,0,0,8" />
+                            <TextBox Grid.Row="0" Grid.Column="1" x:Name="RadiusBox" Style="{StaticResource InputBox}"
+                                     Margin="0,0,0,8" TextChanged="OnInputTextChanged" />
+
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="Gravitational parameter μ (m³/s²)"
+                                       Style="{StaticResource FieldLabel}" Margin="0,0,0,8" />
+                            <TextBox Grid.Row="1" Grid.Column="1" x:Name="MuBox" Style="{StaticResource InputBox}"
+                                     Margin="0,0,0,8" TextChanged="OnInputTextChanged" />
+
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="Launch speed v₀ (m/s)"
+                                       Style="{StaticResource FieldLabel}" Margin="0,0,0,8" />
+                            <TextBox Grid.Row="2" Grid.Column="1" x:Name="SpeedBox" Style="{StaticResource InputBox}"
+                                     Margin="0,0,0,8" TextChanged="OnInputTextChanged" />
+
+                            <TextBlock Grid.Row="3" Grid.Column="0" Text="Launch angle γ above horizontal (°)"
+                                       Style="{StaticResource FieldLabel}" />
+                            <TextBox Grid.Row="3" Grid.Column="1" x:Name="AngleBox" Style="{StaticResource InputBox}"
+                                     TextChanged="OnInputTextChanged" />
+                        </Grid>
+
+                        <Border Background="{StaticResource InsetBrush}" BorderBrush="{StaticResource SoftBorderBrush}"
+                                BorderThickness="1" CornerRadius="7" Padding="10,8" Margin="0,12,0,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="Mass M = μ/G" Style="{StaticResource Caption}" Margin="0,1" />
+                                <TextBlock Grid.Row="0" Grid.Column="1" x:Name="MassText" Style="{StaticResource SliderLabel}" />
+                                <TextBlock Grid.Row="1" Grid.Column="0" Text="Surface gravity g₀ = μ/R²" Style="{StaticResource Caption}" Margin="0,1" />
+                                <TextBlock Grid.Row="1" Grid.Column="1" x:Name="GravityText" Style="{StaticResource SliderLabel}" />
+                                <TextBlock Grid.Row="2" Grid.Column="0" Text="Escape speed √(2μ/R)" Style="{StaticResource Caption}" Margin="0,1" />
+                                <TextBlock Grid.Row="2" Grid.Column="1" x:Name="EscapeSpeedText" Style="{StaticResource SliderLabel}" />
+                                <TextBlock Grid.Row="3" Grid.Column="0" Text="Circular speed √(μ/R)" Style="{StaticResource Caption}" Margin="0,1" />
+                                <TextBlock Grid.Row="3" Grid.Column="1" x:Name="CircularSpeedText" Style="{StaticResource SliderLabel}" />
+                            </Grid>
+                        </Border>
+
+                        <Button x:Name="PaperButton" Style="{StaticResource GhostButton}"
+                                Content="Reset to paper scenario" Click="OnPaperPresetClick" Margin="0,14,0,0" />
+
+                        <Grid Margin="0,8,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Button Grid.Column="0" x:Name="RunButton" Style="{StaticResource PrimaryButton}"
+                                    Content="Pause" Click="OnRunPauseClick" />
+                            <Button Grid.Column="1" x:Name="ResetButton" Style="{StaticResource GhostButton}"
+                                    Content="Reset" Click="OnResetClick" Margin="8,0,0,0" />
+                        </Grid>
+
+                        <Grid Margin="0,18,0,0">
+                            <TextBlock Text="SIMULATION SPEED" Style="{StaticResource SectionHeading}" />
+                            <TextBlock x:Name="SpeedValueText" Style="{StaticResource SliderLabel}"
+                                       HorizontalAlignment="Right" />
+                        </Grid>
+                        <Slider x:Name="SpeedSlider" Minimum="0.25" Maximum="10" Value="3"
+                                ValueChanged="OnSpeedChanged" Margin="0,4,0,0" />
+                        <TextBlock x:Name="SpeedHintText" Style="{StaticResource Caption}" Margin="0,2,0,0" />
+
+                        <Border Background="{StaticResource InsetBrush}" BorderBrush="{StaticResource SoftBorderBrush}"
+                                BorderThickness="1" CornerRadius="7" Padding="10,8" Margin="0,14,0,0">
+                            <StackPanel>
+                                <TextBlock Text="LIVE STATE" Style="{StaticResource SectionHeading}" FontSize="10" />
+                                <TextBlock x:Name="TimeText" FontFamily="Consolas" FontSize="12" Margin="0,6,0,0" />
+                                <TextBlock x:Name="PositionText" FontFamily="Consolas" FontSize="10.5"
+                                           Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,3,0,0" />
+                                <TextBlock x:Name="VelocityText" FontFamily="Consolas" FontSize="10.5"
+                                           Foreground="{StaticResource MutedBrush}" Margin="0,3,0,0" />
+                                <TextBlock x:Name="WarpText" FontSize="10" Foreground="{StaticResource FaintBrush}"
+                                           TextWrapping="Wrap" Margin="0,4,0,0" />
+                                <TextBlock x:Name="StatusText" FontSize="10.5" Foreground="{StaticResource WarnBrush}"
+                                           TextWrapping="Wrap" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border x:Name="WarningBanner" Visibility="Collapsed" Background="#241B07"
+                                BorderBrush="{StaticResource WarnBrush}" BorderThickness="1"
+                                CornerRadius="7" Padding="10,8" Margin="0,12,0,0">
+                            <TextBlock x:Name="WarningText" FontSize="10.5" Foreground="{StaticResource WarnBrush}"
+                                       TextWrapping="Wrap" />
+                        </Border>
+
+                        <TextBlock x:Name="InputError" Visibility="Collapsed" FontSize="10.5"
+                                   Foreground="{StaticResource ErrorBrush}" TextWrapping="Wrap" Margin="0,10,0,0" />
+
+                        <TextBlock Style="{StaticResource Caption}" FontSize="10" Margin="0,16,0,0"
+                                   Text="Keys: Space = run or pause · R = reset time" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <!-- Centre: plots -->
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="1.42*" />
+                    <RowDefinition Height="1*" />
+                </Grid.RowDefinitions>
+
+                <Border Grid.Row="0" Style="{StaticResource Card}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <Grid Grid.Row="0" Margin="16,11,16,2">
+                            <StackPanel>
+                                <TextBlock Text="Global orbit" Style="{StaticResource CardTitle}" />
+                                <TextBlock x:Name="GlobalSubtitle" Style="{StaticResource Caption}" Margin="0,2,0,0"
+                                           Text="Exact inverse-square solution a = −μr/|r|³, propagated from the orbital elements." />
+                            </StackPanel>
+                            <Border HorizontalAlignment="Right" VerticalAlignment="Top" Background="#0E2531"
+                                    BorderBrush="#1E4E63" BorderThickness="1" CornerRadius="4" Padding="7,3">
+                                <TextBlock Text="EXACT KEPLERIAN PATH" FontSize="8.5" FontWeight="SemiBold"
+                                           Foreground="{StaticResource AccentBrush}" />
+                            </Border>
+                        </Grid>
+                        <controls:GlobalOrbitView Grid.Row="1" x:Name="GlobalPlot" Margin="8,0,8,8" />
+                    </Grid>
+                </Border>
+
+                <Grid Grid.Row="1" Margin="0,12,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1*" />
+                        <ColumnDefinition Width="1.08*" />
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0" Style="{StaticResource Card}" Margin="0,0,6,0">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <Grid Grid.Row="0" Margin="14,10,12,0">
+                                <StackPanel>
+                                    <TextBlock Text="Periapsis zoom" Style="{StaticResource CardTitle}" FontSize="12.5" />
+                                    <TextBlock Style="{StaticResource Caption}" FontSize="10.5" Margin="0,1,0,0"
+                                               Text="Equal scales around the point mass." />
+                                </StackPanel>
+                                <StackPanel HorizontalAlignment="Right" VerticalAlignment="Top" Orientation="Horizontal">
+                                    <Slider x:Name="ZoomSlider" Width="102" Minimum="1.3" Maximum="6.48" Value="1.91"
+                                            ValueChanged="OnZoomChanged" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="ZoomValueText" Style="{StaticResource SliderLabel}"
+                                               Margin="6,0,0,0" FontSize="10" />
+                                </StackPanel>
+                            </Grid>
+                            <controls:PeriapsisView Grid.Row="1" x:Name="PeriapsisPlot" Margin="6,0,6,6" />
+                        </Grid>
+                    </Border>
+
+                    <Border Grid.Column="1" Style="{StaticResource Card}" Margin="6,0,0,0">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <Grid Grid.Row="0" Margin="14,10,14,0">
+                                <StackPanel>
+                                    <TextBlock Text="Local launch view" Style="{StaticResource CardTitle}" FontSize="12.5" />
+                                    <TextBlock Style="{StaticResource Caption}" FontSize="10.5" Margin="0,1,0,0"
+                                               Text="Constant-g parabola y = x tan γ − g₀x²/(2v₀²cos²γ) vs. the exact path." />
+                                </StackPanel>
+                            </Grid>
+                            <controls:LocalTrajectoryView Grid.Row="1" x:Name="LocalPlot" Margin="6,0,6,6" />
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Grid>
+
+            <!-- Right: results -->
+            <Border Grid.Column="2" Style="{StaticResource Card}" Margin="14,0,0,0">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="16,14,16,18">
+                        <TextBlock Text="ORBIT REPORT" Style="{StaticResource SectionHeading}" />
+
+                        <Border x:Name="KindBadge" Background="#0E2531" BorderBrush="{StaticResource AccentBrush}"
+                                BorderThickness="1" CornerRadius="7" Padding="11,8" Margin="0,8,0,0">
+                            <StackPanel>
+                                <TextBlock x:Name="KindText" FontSize="14.5" FontWeight="SemiBold"
+                                           Foreground="{StaticResource AccentBrush}" Text="ELLIPSE — BOUND" />
+                                <TextBlock x:Name="KindBlurb" Style="{StaticResource Caption}" FontSize="10.5"
+                                           Margin="0,2,0,0" Text="Negative specific energy, 0 &lt; e &lt; 1." />
+                            </StackPanel>
+                        </Border>
+
+                        <StackPanel x:Name="ResultsStack" Margin="0,4,0,0" />
+
+                        <TextBlock Text="MODEL ASSUMPTIONS" Style="{StaticResource SectionHeading}" Margin="0,18,0,0" />
+                        <TextBlock Style="{StaticResource Caption}" FontSize="10.5" Margin="0,6,0,0"
+                                   Text="• A fixed point mass μ = GM sits at the origin; the collapse is instantaneous and spherically symmetric, so the exterior field is unchanged (shell theorem).&#10;• Position and velocity are continuous through the collapse. No atmosphere, drag, rotation, Moon, Sun, mass ejection or other perturbation.&#10;• The exact path follows a = −μ r/|r|³ and is a conic. The local y(x) parabola uses constant g₀ and is only a short-range approximation.&#10;• Relativistic and tidal effects are outside this model." />
+
+                        <Border Background="#241B07" BorderBrush="#5C4A12" BorderThickness="1"
+                                CornerRadius="7" Padding="10,9" Margin="0,14,0,0">
+                            <StackPanel>
+                                <TextBlock Text="IDEALIZED THOUGHT EXPERIMENT" FontSize="9.5" FontWeight="SemiBold"
+                                           Foreground="{StaticResource WarnBrush}" />
+                                <TextBlock Style="{StaticResource Caption}" FontSize="10.5" Margin="0,4,0,0"
+                                           Foreground="#E3D3A8"
+                                           Text="This Newtonian result is not a realistic prediction of an actual Earth collapse. The default periapsis speed is about 2.95% of light speed and the tidal gradient there would destroy a real object. Read the numbers as a mathematical exercise." />
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Text="PAPER CHECK" Style="{StaticResource SectionHeading}" Margin="0,18,0,0" />
+                        <Border x:Name="PaperCheckBox" Background="{StaticResource InsetBrush}"
+                                BorderBrush="{StaticResource SoftBorderBrush}" BorderThickness="1"
+                                CornerRadius="7" Padding="10,8" Margin="0,6,0,0">
+                            <TextBlock x:Name="PaperCheckText" Style="{StaticResource Caption}" FontSize="10.5"
+                                       Text="" />
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <!-- Footer -->
+        <Grid Grid.Row="2" Margin="2,12,2,0">
+            <TextBlock FontSize="10" Foreground="{StaticResource FaintBrush}" TextWrapping="Wrap"
+                       Text="Exact orbit: inverse-square point-mass model, propagated from the orbital elements. Local view: constant-gravity launch approximation. The two are different models and are labelled separately." />
+            <TextBlock FontSize="10" Foreground="{StaticResource FaintBrush}" HorizontalAlignment="Right"
+                       Text="Double precision · SI units" />
+        </Grid>
+    </Grid>
+</Window>
